@@ -29,4 +29,4 @@ Tính toán chậm có chủ ý (Work Factor): Thuật toán BCrypt được thi
 Phần 2 - Thực thi: Sơ đồ luồng kiến trúc giải pháp
 Dưới đây là sơ đồ luồng (Graph TD) mô tả chi tiết cách Spring Security tương tác với CustomUserDetailsService và PasswordEncoder khi có một yêu cầu đăng nhập.
 
-![Screenshot 2026-06-01 213311.png](../../../../Pictures/Screenshots/Screenshot%202026-06-01%20213311.png)
+![img.png](img.png)
