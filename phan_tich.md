@@ -28,26 +28,16 @@ Tính toán chậm có chủ ý (Work Factor): Thuật toán BCrypt được thi
 
 Phần 2 - Thực thi: Sơ đồ luồng kiến trúc giải pháp
 Dưới đây là sơ đồ luồng (Graph TD) mô tả chi tiết cách Spring Security tương tác với CustomUserDetailsService và PasswordEncoder khi có một yêu cầu đăng nhập.
-graph TD
-A[Người dùng] -->|Gửi POST /login \n(username, raw_password)| B(Authentication Filter)
-B -->|Tạo ra| C[UsernamePasswordAuthenticationToken]
-C -->|Chuyển giao cho| D(AuthenticationManager)
-D -->|Ủy quyền cho| E(DaoAuthenticationProvider)
 
-    subgraph Tương tác với Database
-        E -->|Gọi hàm loadUserByUsername| F(CustomUserDetailsService)
-        F -->|Truy vấn DB| G[(Database: Bảng Users)]
-        G -->|Trả về User Entity| F
-        F -->|Chuyển đổi và trả về| H[Đối tượng UserDetails \n(Hashed_Password, Roles)]
-    end
-    
-    H -->|Giao lại cho| E
-    
-    subgraph Quá trình kiểm tra mật khẩu
-        E -->|Truyền raw_password & Hashed_Password| I(BCryptPasswordEncoder)
-        I -->|Gọi hàm matches()| J{So sánh khớp?}
-    end
-    
-    J -->|Không khớp| K[Ném ngoại lệ BadCredentialsException \n(Trả về 401 Unauthorized)]
-    J -->|Khớp| L[Tạo đối tượng Authentication \n(Đăng nhập thành công)]
-    L --> M[Lưu vào SecurityContext \n(Cấp quyền truy cập)]
+graph TD
+User[Người dùng] -->|Gui POST login| AuthFilter(Authentication Filter)
+AuthFilter -->|Tao Token| AuthManager(AuthenticationManager)
+AuthManager -->|Uy quyen| Provider(DaoAuthenticationProvider)
+Provider -->|Goi Service| UserDetailsService(CustomUserDetailsService)
+UserDetailsService -->|Truy van| DB[(Database)]
+DB -->|Tra ve ban ghi| UserDetailsService
+UserDetailsService -->|Tra ve UserDetails| Provider
+Provider -->|Kiem tra Password| Encoder(BCryptPasswordEncoder)
+Encoder -->|So sanh matches| Condition{Mat khau khop?}
+Condition -->|Sai| Deny[Tu choi - Loi 401]
+Condition -->|Dung| Allow[Thanh cong - Luu SecurityContext]
